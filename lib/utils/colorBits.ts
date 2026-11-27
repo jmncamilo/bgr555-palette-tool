@@ -1,0 +1,41 @@
+/**
+ * Converts a 5-bit color channel (`0–31`) to 8-bit (`0–255`) using bit replication.
+ *
+ * @see {@link ../../docs/color-formats.md} for details on the binary math.
+ * @param c5 - 5-bit channel value (`0` to `31`).
+ * @returns Scaled 8-bit value (`0` to `255`), equivalent to `Math.round(c5 * 255 / 31)`.
+**/
+export const to8Bit = (c5: number): number =>
+  (c5 << 3) | (c5 >> 2);
+
+
+/**
+ * Packs three 5-bit color channels (`0–31`) into a 16-bit BGR555 integer.
+ * Layout: `0 BBBBB GGGGG RRRRR` (bit 15 reserved).
+ *
+ * @param r5 - 5-bit red channel (`0–31`).
+ * @param g5 - 5-bit green channel (`0–31`).
+ * @param b5 - 5-bit blue channel (`0–31`).
+ * @returns 16-bit BGR555 color value.
+**/
+export const packBGR555 = (
+  r5: number,
+  g5: number,
+  b5: number
+): number => {
+  return (b5 << 10) | (g5 << 5) | r5;
+};
+
+
+/**
+ * Unpacks a 16-bit BGR555 integer into its three 5-bit color channels (`0–31`).
+ * Uses the `0x1F` (`0b11111`) bitmask to isolate each 5-bit channel.
+ *
+ * @param pixel - 16-bit BGR555 color value.
+ * @returns Object containing the 5-bit `r5`, `g5`, and `b5` channels (`0–31`).
+**/
+export const unpackBGR555 = (pixel: number) => ({
+  r5: pixel & 0x1F,
+  g5: (pixel >> 5) & 0x1F,
+  b5: (pixel >> 10) & 0x1F,
+});
