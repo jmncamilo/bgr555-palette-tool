@@ -6,7 +6,7 @@ import { clamp5 } from "../../lib/utils/misc";
 import ChannelSlider from "../../components/ChannelSlider";
 
 
-export default function Bgr555ColorPicker() {
+export default function Bgr555ColorPickerPage() {
   const [r5, setR5] = useState<number>(31);
   const [g5, setG5] = useState<number>(0);
   const [b5, setB5] = useState<number>(0);
