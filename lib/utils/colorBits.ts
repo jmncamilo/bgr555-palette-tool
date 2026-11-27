@@ -8,15 +8,17 @@
 export const to8Bit = (c5: number): number =>
   (c5 << 3) | (c5 >> 2);
 
+
 /**
- * Truncates an 8-bit unsigned color channel (0–255) to a 5-bit value (0–31)
+ * Truncates an 8-bit unsigned color channel `(0–255)` to a 5-bit value `(0–31)`
  * using a logical right shift.
  *
- * @param c8 - The 8-bit color channel value (0–255).
- * @returns The truncated 5-bit value (0–31).
+ * @param c8 - The 8-bit color channel value `(0–255)`.
+ * @returns The truncated 5-bit value `(0–31)`.
 **/
 export const to5Bit = (c8: number): number =>
   c8 >>> 3;
+
 
 /**
  * Packs three 5-bit color channels (`0–31`) into a 16-bit BGR555 integer.
@@ -48,3 +50,20 @@ export const unpackBGR555 = (pixel: number) => ({
   g5: (pixel >> 5) & 0x1F,
   b5: (pixel >> 10) & 0x1F,
 });
+
+
+/**
+ * Converts an `RGB888` color into a packed `BGR555` 16-bit value.
+ *
+ * @param r8 - Red channel `(0–255)`.
+ * @param g8 - Green channel `(0–255)`.
+ * @param b8 - Blue channel `(0–255)`.
+ * @returns The packed BGR555 color as a `16-bit integer`.
+**/
+export const rgbToBGR555 = (r8: number, g8: number, b8: number): number => {
+  const r5 = to5Bit(r8);
+  const g5 = to5Bit(g8);
+  const b5 = to5Bit(b8);
+
+  return (b5 << 10) | (g5 << 5) | r5;
+};
