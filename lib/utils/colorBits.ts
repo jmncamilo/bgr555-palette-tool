@@ -8,6 +8,15 @@
 export const to8Bit = (c5: number): number =>
   (c5 << 3) | (c5 >> 2);
 
+/**
+ * Truncates an 8-bit unsigned color channel (0–255) to a 5-bit value (0–31)
+ * using a logical right shift.
+ *
+ * @param c8 - The 8-bit color channel value (0–255).
+ * @returns The truncated 5-bit value (0–31).
+**/
+export const to5Bit = (c8: number): number =>
+  c8 >>> 3;
 
 /**
  * Packs three 5-bit color channels (`0–31`) into a 16-bit BGR555 integer.
