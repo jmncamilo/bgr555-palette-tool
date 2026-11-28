@@ -1,1 +1,1 @@
-# BGR555 Color Picker
+# BGR555 Palette Tool
