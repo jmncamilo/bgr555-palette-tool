@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { to8Bit, packBGR555, unpackBGR555 } from "../../lib/utils/colorBits";
-import { clamp5 } from "../../lib/utils/misc";
-import ChannelSlider from "../../components/ChannelSlider";
+import { to8Bit, packBGR555, unpackBGR555 } from "@/lib/utils/colorBits";
+import { clamp5 } from "@/lib/utils/misc";
+import ChannelSlider from "@/components/ChannelSlider";
 
 
 export default function Bgr555ColorPickerPage() {

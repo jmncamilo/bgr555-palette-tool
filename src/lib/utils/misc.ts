@@ -12,7 +12,7 @@ export const clamp5 = (value: number): number =>
 
 
 /**
- * Extracts the `PLTE` color palette from an indexed PNG.
+ * Extracts the `PLTE` color palette from an indexed PNG (up to 256 colors).
  * @param buffer - PNG file data as an `ArrayBuffer`.
  * @returns Array of packed `RGB888` 24-bit integers.
  */

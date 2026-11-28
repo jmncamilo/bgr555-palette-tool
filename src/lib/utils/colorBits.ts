@@ -110,16 +110,13 @@ export const bgr555ToRGB = (value: number): number => {
 
 /**
  * Checks whether an `RGB888` color can be represented exactly in `BGR555`.
- * @param r8 - Red channel (`0-255`).
- * @param g8 - Green channel (`0-255`).
- * @param b8 - Blue channel (`0-255`).
- * @returns `true` if the color is represented without information loss; otherwise, `false`.
+ * @param rgb888 - Packed `RGB888` 24-bit integer.
+ * @returns `true` if the conversion preserves the original color; otherwise, `false`.
 **/
-export const isExactBGR555 = (r8: number, g8: number, b8: number): boolean => {
-  const bgr555Integer = rgbToBGR555(r8, g8, b8);
-  const rgbInteger = bgr555ToRGB(bgr555Integer);
+export const isExactBGR555 = (rgb888: number): boolean => {
+  const originalRGB = unpackRGB(rgb888);
+  const bgr555 = rgbToBGR555(originalRGB.r, originalRGB.g, originalRGB.b);
+  const reconstructedRGB = unpackRGB(bgr555ToRGB(bgr555));
 
-  const rgbIntegerUnpacked = unpackRGB(rgbInteger);
-
-  return  rgbIntegerUnpacked.r === r8 && rgbIntegerUnpacked.g === g8 && rgbIntegerUnpacked.b === b8;
+  return  reconstructedRGB.r === originalRGB.r && reconstructedRGB.g === originalRGB.g && reconstructedRGB.b === originalRGB.b;
 };
