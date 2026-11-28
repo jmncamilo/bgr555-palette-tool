@@ -27,7 +27,7 @@ export const to5Bit = (c8: number): number =>
  * @param r5 - 5-bit red channel (`0–31`).
  * @param g5 - 5-bit green channel (`0–31`).
  * @param b5 - 5-bit blue channel (`0–31`).
- * @returns 16-bit BGR555 color value.
+ * @returns 16-bit `BGR555` color value.
 **/
 export const packBGR555 = (
   r5: number,
@@ -39,7 +39,7 @@ export const packBGR555 = (
 
 
 /**
- * Unpacks a 16-bit BGR555 integer into its three 5-bit color channels (`0–31`).
+ * Unpacks a 16-bit `BGR555` integer into its three 5-bit color channels (`0–31`).
  * Uses the `0x1F` (`0b11111`) bitmask to isolate each 5-bit channel.
  *
  * @param value - 16-bit BGR555 color value.
@@ -57,16 +57,16 @@ export const unpackBGR555 = (value: number) => ({
  * @param r - Red channel (0-255).
  * @param g - Green channel (0-255).
  * @param b - Blue channel (0-255).
- * @returns Packed `RGB888` integer.
+ * @returns 24-bit `RGB888` color value.
 **/
 export const packRGB = (r: number, g: number, b: number): number =>
   (r << 16) | (g << 8) | b;
 
 
 /**
- * Unpacks a 24-bit `RGB888` integer into RGB channels.
+ * Unpacks a 24-bit `RGB888` integer into 8-bit RGB channels (`0–255`).
  * @param value - Packed `RGB888` integer.
- * @returns Object containing `r`, `g`, and `b` channels.
+ * @returns Object containing the 8-bit `r`, `g`, and `b` channels (`0–255`).
 **/
 export const unpackRGB = (value: number) => ({
   r: (value >> 16) & 0xFF,
@@ -76,7 +76,7 @@ export const unpackRGB = (value: number) => ({
 
 
 /**
- * Converts an `RGB888` color into a packed `BGR555` 16-bit integer.
+ * Converts an `RGB888` color by channels into a packed `BGR555` 16-bit integer.
  *
  * @param r8 - Red channel `(0–255)`.
  * @param g8 - Green channel `(0–255)`.
@@ -93,7 +93,7 @@ export const rgbToBGR555 = (r8: number, g8: number, b8: number): number => {
 
 
 /**
- * Converts a `BGR555` color into a packed `RGB888` 24-bit integer.
+ * Converts a `BGR555` color integer into a packed `RGB888` 24-bit integer.
  * @param value - Packed `BGR555` integer.
  * @returns The packed `RGB888` color as a `24-bit integer`.
 **/
@@ -105,4 +105,21 @@ export const bgr555ToRGB = (value: number): number => {
   const b8 = to8Bit(b5);
 
   return packRGB(r8, g8, b8);
+};
+
+
+/**
+ * Checks whether an `RGB888` color can be represented exactly in `BGR555`.
+ * @param r8 - Red channel (`0-255`).
+ * @param g8 - Green channel (`0-255`).
+ * @param b8 - Blue channel (`0-255`).
+ * @returns `true` if the color is represented without information loss; otherwise, `false`.
+**/
+export const isExactBGR555 = (r8: number, g8: number, b8: number): boolean => {
+  const bgr555Integer = rgbToBGR555(r8, g8, b8);
+  const rgbInteger = bgr555ToRGB(bgr555Integer);
+
+  const rgbIntegerUnpacked = unpackRGB(rgbInteger);
+
+  return  rgbIntegerUnpacked.r === r8 && rgbIntegerUnpacked.g === g8 && rgbIntegerUnpacked.b === b8;
 };
