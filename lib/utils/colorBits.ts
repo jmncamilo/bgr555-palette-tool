@@ -42,13 +42,36 @@ export const packBGR555 = (
  * Unpacks a 16-bit BGR555 integer into its three 5-bit color channels (`0–31`).
  * Uses the `0x1F` (`0b11111`) bitmask to isolate each 5-bit channel.
  *
- * @param pixel - 16-bit BGR555 color value.
+ * @param value - 16-bit BGR555 color value.
  * @returns Object containing the 5-bit `r5`, `g5`, and `b5` channels (`0–31`).
 **/
-export const unpackBGR555 = (pixel: number) => ({
-  r5: pixel & 0x1F,
-  g5: (pixel >> 5) & 0x1F,
-  b5: (pixel >> 10) & 0x1F,
+export const unpackBGR555 = (value: number) => ({
+  r5: value & 0x1F,
+  g5: (value >> 5) & 0x1F,
+  b5: (value >> 10) & 0x1F
+});
+
+
+/**
+ * Packs RGB channels into a 24-bit `RGB888` integer.
+ * @param r - Red channel (0-255).
+ * @param g - Green channel (0-255).
+ * @param b - Blue channel (0-255).
+ * @returns Packed `RGB888` integer.
+**/
+export const packRGB = (r: number, g: number, b: number): number =>
+  (r << 16) | (g << 8) | b;
+
+
+/**
+ * Unpacks a 24-bit `RGB888` integer into RGB channels.
+ * @param value - Packed `RGB888` integer.
+ * @returns Object containing `r`, `g`, and `b` channels.
+**/
+export const unpackRGB = (value: number) => ({
+  r: (value >> 16) & 0xFF,
+  g: (value >> 8) & 0xFF,
+  b: value & 0xFF
 });
 
 
@@ -65,5 +88,5 @@ export const rgbToBGR555 = (r8: number, g8: number, b8: number): number => {
   const g5 = to5Bit(g8);
   const b5 = to5Bit(b8);
 
-  return (b5 << 10) | (g5 << 5) | r5;
+  return packBGR555(r5, g5, b5);
 };
