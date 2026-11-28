@@ -76,12 +76,12 @@ export const unpackRGB = (value: number) => ({
 
 
 /**
- * Converts an `RGB888` color into a packed `BGR555` 16-bit value.
+ * Converts an `RGB888` color into a packed `BGR555` 16-bit integer.
  *
  * @param r8 - Red channel `(0–255)`.
  * @param g8 - Green channel `(0–255)`.
  * @param b8 - Blue channel `(0–255)`.
- * @returns The packed BGR555 color as a `16-bit integer`.
+ * @returns The packed `BGR555` color as a `16-bit integer`.
 **/
 export const rgbToBGR555 = (r8: number, g8: number, b8: number): number => {
   const r5 = to5Bit(r8);
@@ -89,4 +89,20 @@ export const rgbToBGR555 = (r8: number, g8: number, b8: number): number => {
   const b5 = to5Bit(b8);
 
   return packBGR555(r5, g5, b5);
+};
+
+
+/**
+ * Converts a `BGR555` color into a packed `RGB888` 24-bit integer.
+ * @param value - Packed `BGR555` integer.
+ * @returns The packed `RGB888` color as a `24-bit integer`.
+**/
+export const bgr555ToRGB = (value: number): number => {
+  const { r5, g5, b5 } = unpackBGR555(value);
+
+  const r8 = to8Bit(r5);
+  const g8 = to8Bit(g5);
+  const b8 = to8Bit(b5);
+
+  return packRGB(r8, g8, b8);
 };
