@@ -13,8 +13,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BGR555 Color Picker",
-  description: "A dark-mode BGR555 color picker",
+  title: "BGR555 Palette Tool",
+  description: "A dark-mode BGR555 palette tool",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
