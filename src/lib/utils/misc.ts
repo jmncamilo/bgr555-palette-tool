@@ -1,4 +1,4 @@
-import { packRGB } from "./colorBits";
+import { packRGB, unpackRGB } from "./colorBits";
 
 /**
  * Rounds the input value to the nearest integer and clamps it within
@@ -198,12 +198,12 @@ export const replacePNGPalette = (buffer: ArrayBuffer, newPalette: number[]): Ar
 
   // Replace PLTE color data.
   for (let i = 0; i < newPalette.length; i++) {
-    const color = newPalette[i];
+    const { r, g, b } = unpackRGB(newPalette[i]);
     const offset = plteChunk.dataOffset + i * 3;
 
-    data.setUint8(offset, (color >>> 16) & 0xFF);
-    data.setUint8(offset + 1, (color >>> 8) & 0xFF);
-    data.setUint8(offset + 2, color & 0xFF);
+    data.setUint8(offset, r);
+    data.setUint8(offset + 1, g);
+    data.setUint8(offset + 2, b);
   }
 
   // Calculate CRC using the updated chunk data

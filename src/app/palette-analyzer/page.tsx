@@ -10,17 +10,17 @@ export default function PaletteAnalyzerPage() {
     if (!file) return;
     const buffer = await file.arrayBuffer();
 
-    try {
-      const palette = extractPNGPalette(buffer);
-      console.log(palette);
-
-      // Testing
-      const index = palette[4];
-      const testingIndex = analyzeBGR555Precision(index);
-      console.log(testingIndex.isExact);
-    } catch (e) {
-      console.log(e);
-    }
+    // try {
+    //   const palette = extractPNGPalette(buffer);
+    //   console.log(palette);
+    //
+    //   // Testing
+    //   const index = palette[4];
+    //   const testingIndex = analyzeBGR555Precision(index);
+    //   console.log(testingIndex.isExact);
+    // } catch (e) {
+    //   console.log(e);
+    // }
   };
 
   return (
