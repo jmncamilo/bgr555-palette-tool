@@ -38,6 +38,7 @@ export const extractPNGPalette = (buffer: ArrayBuffer): number[] => {
       ...new Uint8Array(buffer, offset + 4, 4)
     );
 
+    // Offset immediately after the chunk type (start of chunk data)
     const chunkOffset = offset + 8;
 
     if (chunkOffset + length + 4 > buffer.byteLength) {
@@ -45,8 +46,8 @@ export const extractPNGPalette = (buffer: ArrayBuffer): number[] => {
     }
 
     if (type === "IHDR") {
-      const colorType = data.getUint8(chunkOffset + 9);
-      isIndexed = colorType === 3;
+      const colorType = data.getUint8(chunkOffset + 9); // Reads color type in the nine (9) byte IHDR structure
+      isIndexed = colorType === 3; // Value (3) means indexed-color
     }
 
     if (type === "PLTE") {
