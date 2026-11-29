@@ -15,9 +15,9 @@ export default function PaletteAnalyzerPage() {
       console.log(palette);
 
       // Testing
-      // const index = palette[4];
-      // const testingIndex = isExactBGR555(index);
-      // console.log(testingIndex);
+      const index = palette[4];
+      const testingIndex = analyzeBGR555Precision(index);
+      console.log(testingIndex.isExact);
     } catch (e) {
       console.log(e);
     }

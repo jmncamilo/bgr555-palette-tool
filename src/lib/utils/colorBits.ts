@@ -118,7 +118,7 @@ export const bgr555ToRGB = (value: number): number => {
  * @returns Conversion analysis containing the exactness result,
  * the original `RGB888` color, and the reconstructed `RGB888` color.
 **/
-export const analyzeBGR555Precision = (rgb888: number): object => {
+export const analyzeBGR555Precision = (rgb888: number): { isExact: boolean; sourceRGB: number; quantizedRGB: number; } => {
   const originalRGB = unpackRGB(rgb888);
   const bgr555 = rgbToBGR555(originalRGB.r, originalRGB.g, originalRGB.b);
   const newRGB = bgr555ToRGB(bgr555);
