@@ -196,7 +196,7 @@ export const replacePNGPalette = (buffer: ArrayBuffer, newPalette: number[]): Ar
   const result = buffer.slice(0);
   const data = new DataView(result);
 
-  // Replace PLTE color data.
+  // Replace PLTE color data
   for (let i = 0; i < newPalette.length; i++) {
     const { r, g, b } = unpackRGB(newPalette[i]);
     const offset = plteChunk.dataOffset + i * 3;

@@ -131,3 +131,26 @@ export const analyzeBGR555Precision = (rgb888: number): { isExact: boolean; sour
     quantizedRGB: newRGB
   };
 };
+
+
+/**
+ * Quantizes an RGB888 palette to BGR555 precision while preserving color positions.
+ *
+ * Exact colors retain their original RGB888 values; others are replaced with
+ * their BGR555-quantized RGB888 equivalents.
+ *
+ * @param palette - Packed RGB888 colors (1–256 entries).
+ * @returns A new palette preserving the original order and indices.
+ * @throws {TypeError} If `palette` is not an array.
+ * @throws {RangeError} If the palette length is outside the 1–256 range.
+**/
+export const quantizePaletteByPosition = (palette: number[]): number[] => {
+  if (!Array.isArray(palette)) throw new TypeError('An array of numbers was expected.');
+
+  if (!palette.length || palette.length > 256) throw new RangeError('Palette length must be between 1 and 256 colors.');
+
+  return palette.map(color => {
+    const { isExact, quantizedRGB, sourceRGB } = analyzeBGR555Precision(color);
+    return isExact ? sourceRGB : quantizedRGB;
+  });
+};
