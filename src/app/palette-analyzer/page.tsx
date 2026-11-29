@@ -1,7 +1,7 @@
 'use client';
 
 import { extractPNGPalette } from "@/lib/utils/misc";
-import { isExactBGR555 } from "@/lib/utils/colorBits";
+import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 
 export default function PaletteAnalyzerPage() {
 
@@ -15,9 +15,9 @@ export default function PaletteAnalyzerPage() {
       console.log(palette);
 
       // Testing
-      const index = palette[4];
-      const testingIndex = isExactBGR555(index);
-      console.log(testingIndex);
+      // const index = palette[4];
+      // const testingIndex = isExactBGR555(index);
+      // console.log(testingIndex);
     } catch (e) {
       console.log(e);
     }

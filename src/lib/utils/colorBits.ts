@@ -109,14 +109,25 @@ export const bgr555ToRGB = (value: number): number => {
 
 
 /**
- * Checks whether an `RGB888` color can be represented exactly in `BGR555`.
- * @param rgb888 - Packed `RGB888` 24-bit integer.
- * @returns `true` if the conversion preserves the original color; otherwise, `false`.
+ * Analyzes the precision of converting an `RGB888` color to `BGR555`.
+ *
+ * Converts the source `RGB888` color to `BGR555` and reconstructs it back
+ * to `RGB888` to determine whether the original color can be represented exactly.
+ *
+ * @param rgb888 - Original packed `RGB888` 24-bit `integer` color.
+ * @returns Conversion analysis containing the exactness result,
+ * the original `RGB888` color, and the reconstructed `RGB888` color.
 **/
-export const isExactBGR555 = (rgb888: number): boolean => {
+export const analyzeBGR555Precision = (rgb888: number): object => {
   const originalRGB = unpackRGB(rgb888);
   const bgr555 = rgbToBGR555(originalRGB.r, originalRGB.g, originalRGB.b);
-  const reconstructedRGB = unpackRGB(bgr555ToRGB(bgr555));
+  const newRGB = bgr555ToRGB(bgr555);
+  const reconstructedRGB = unpackRGB(newRGB);
+  const isExact = reconstructedRGB.r === originalRGB.r && reconstructedRGB.g === originalRGB.g && reconstructedRGB.b === originalRGB.b;
 
-  return  reconstructedRGB.r === originalRGB.r && reconstructedRGB.g === originalRGB.g && reconstructedRGB.b === originalRGB.b;
+  return {
+    isExact,
+    sourceRGB: rgb888,
+    quantizedRGB: newRGB
+  };
 };
