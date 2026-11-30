@@ -220,3 +220,27 @@ export const replacePNGPalette = (buffer: ArrayBuffer, newPalette: number[]): Ar
 
   return result;
 };
+
+
+
+/**
+ * Packages binary data into a PNG Blob and triggers its download.
+ *
+ * @param buffer - Binary data representing the PNG image.
+ * @remarks Uses `URL.createObjectURL()` and `URL.revokeObjectURL()`.
+ * Must only be executed in a browser environment.
+ */
+export const packAsPNG = (buffer: ArrayBuffer): void => {
+  const blob = new Blob([buffer], { type: 'image/png' });
+  const objectURL = URL.createObjectURL(blob);
+
+  const anchor = document.createElement('a');
+  anchor.href = objectURL;
+  anchor.download = 'image.png';
+
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+
+  setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
+};
