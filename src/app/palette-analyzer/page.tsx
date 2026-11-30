@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { extractPNGPalette } from "@/lib/utils/misc";
 import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
+import { MainButton } from "@/components/ui/main-button/MainButton";
 
 export default function PaletteAnalyzerPage() {
   const [fileName, setFileName] = useState("Not selected file");
@@ -126,9 +127,10 @@ export default function PaletteAnalyzerPage() {
       </div>
       {!!paletteAnalyzed.length &&  (
         <>
-          <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete</h1>
-          <h1 className="text-2xl pt-2.5 text-white font-bold">Colors matched: {paletteAnalyzed.filter(obj => obj.isExact).length}</h1>
-          <h1 className="text-2xl pt-2.5 text-white font-bold">Colors unmatched: {paletteAnalyzed.filter(obj => !obj.isExact).length}</h1>
+          <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete!</h1>
+          <h1 className="text-2xl pt-2.5 text-green-300 font-bold">Colors matched: {paletteAnalyzed.filter(obj => obj.isExact).length}</h1>
+          <h1 className="text-2xl pt-2.5 text-red-300 font-bold">Colors unmatched: {paletteAnalyzed.filter(obj => !obj.isExact).length}</h1>
+          <MainButton>Quantize</MainButton>
         </>
       )}
     </div>
