@@ -222,7 +222,6 @@ export const replacePNGPalette = (buffer: ArrayBuffer, newPalette: number[]): Ar
 };
 
 
-
 /**
  * Packages binary data into a PNG Blob and triggers its download.
  *

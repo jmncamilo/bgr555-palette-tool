@@ -6,7 +6,13 @@ import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 
 export default function PaletteAnalyzerPage() {
   const [fileName, setFileName] = useState("Not selected file");
-  const [booleanValue, setBooleanValue] = useState('');
+  const [bufferImage, setBufferImage] = useState<ArrayBuffer | null>(null);
+  const [sourcePalette, setSourcePalette]= useState<number[] | null>(null);
+  const [paletteAnalyzed, setPaletteAnalyzed] = useState<{
+    isExact: boolean;
+    sourceRGB: number;
+    quantizedRGB: number;
+  }[]>([]);
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -19,6 +25,7 @@ export default function PaletteAnalyzerPage() {
 
     try {
       const buffer = await file.arrayBuffer();
+      setBufferImage(buffer);
 
       const palette = extractPNGPalette(buffer);
 
@@ -26,14 +33,16 @@ export default function PaletteAnalyzerPage() {
         throw new Error("Error extracting the palette.");
       }
 
+      setSourcePalette(palette);
+
       console.log(palette);
 
-      // Testing
-      const index = palette[255];
-      const testingIndex = analyzeBGR555Precision(index);
-      setBooleanValue(testingIndex.isExact ? 'true' : 'false');
-      console.log(testingIndex.isExact);
+      // Analyzing the whole palette
+      const paletteAnalyzed = palette.map(analyzeBGR555Precision);
+      setPaletteAnalyzed(paletteAnalyzed);
+
     } catch (error) {
+      setBufferImage(null);
       console.error(error);
     }
   };
@@ -115,7 +124,13 @@ export default function PaletteAnalyzerPage() {
           className="hidden"
         />
       </div>
-      <h1 className="text-2xl pt-2.5 text-white font-bold">Exact quantization: {booleanValue}</h1>
+      {!!paletteAnalyzed.length &&  (
+        <>
+          <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete</h1>
+          <h1 className="text-2xl pt-2.5 text-white font-bold">Colors matched: {paletteAnalyzed.filter(obj => obj.isExact).length}</h1>
+          <h1 className="text-2xl pt-2.5 text-white font-bold">Colors unmatched: {paletteAnalyzed.filter(obj => !obj.isExact).length}</h1>
+        </>
+      )}
     </div>
   );
 }
