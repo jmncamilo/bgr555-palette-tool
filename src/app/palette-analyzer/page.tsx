@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { extractPNGPalette } from "@/lib/utils/misc";
+import {extractPNGPalette, packAsPNG, replacePNGPalette} from "@/lib/utils/misc";
 import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 import { MainButton } from "@/components/ui/main-button/MainButton";
 
@@ -30,9 +30,7 @@ export default function PaletteAnalyzerPage() {
 
       const palette = extractPNGPalette(buffer);
 
-      if (!palette) {
-        throw new Error("Error extracting the palette.");
-      }
+      if (!palette) throw new Error("Error extracting the palette.");
 
       setSourcePalette(palette);
 
@@ -45,6 +43,17 @@ export default function PaletteAnalyzerPage() {
     } catch (error) {
       setBufferImage(null);
       console.error(error);
+    }
+  };
+
+  const handleDownloadQuantized = () => {
+    try {
+      const newPalette: number[] = paletteAnalyzed.map(obj => obj.isExact ? obj.sourceRGB : obj.quantizedRGB);
+      if (!bufferImage) throw new Error("There is no buffer image!");
+      const bufferWithNewPalette = replacePNGPalette(bufferImage, newPalette);
+      packAsPNG(bufferWithNewPalette);
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -130,7 +139,7 @@ export default function PaletteAnalyzerPage() {
           <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete!</h1>
           <h1 className="text-2xl pt-2.5 text-green-300 font-bold">Colors matched: {paletteAnalyzed.filter(obj => obj.isExact).length}</h1>
           <h1 className="text-2xl pt-2.5 text-red-300 font-bold">Colors unmatched: {paletteAnalyzed.filter(obj => !obj.isExact).length}</h1>
-          <MainButton>Quantize</MainButton>
+          <MainButton onClick={handleDownloadQuantized}>Quantize</MainButton>
         </>
       )}
     </div>
