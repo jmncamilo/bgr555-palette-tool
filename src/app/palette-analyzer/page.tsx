@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { extractPNGPalette, packAsPNG, replacePNGPalette } from "@/lib/utils/misc";
 import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 import { MainButton } from "@/components/ui/main-button/MainButton";
+import { getUploadErrorMessage, paletteAnalyzerMessages } from "./errorMessages";
 
 export default function PaletteAnalyzerPage() {
   const [fileName, setFileName] = useState("Not selected file");
@@ -27,7 +28,7 @@ export default function PaletteAnalyzerPage() {
 
     if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
       setFeedback({
-        message: "This file is not a PNG image. Please choose a PNG file.",
+        message: paletteAnalyzerMessages.invalidFileType,
         isError: true,
       });
       return;
@@ -46,20 +47,7 @@ export default function PaletteAnalyzerPage() {
       const paletteAnalyzed = palette.map(analyzeBGR555Precision);
       setPaletteAnalyzed(paletteAnalyzed);
     } catch (error) {
-      const message =
-        error instanceof Error && error.message === "PNG is not indexed."
-          ? "This PNG is not indexed. Please upload a PNG with an indexed color palette."
-          : error instanceof Error && error.message === "Invalid PNG palette."
-            ? "This PNG has an invalid color palette. Please choose a valid indexed PNG."
-            : error instanceof Error &&
-                (error.message === "Invalid PNG file." ||
-                  error.message === "Invalid PNG chunk.")
-              ? "This file is not a valid PNG or appears to be corrupted."
-              : error instanceof Error && error.message === "MISSING_PALETTE"
-                ? "No indexed color palette was found in this PNG."
-                : "We couldn't read this file. Please try another indexed PNG.";
-
-      setFeedback({ message, isError: true });
+      setFeedback({ message: getUploadErrorMessage(error), isError: true });
     }
   };
 
@@ -93,10 +81,10 @@ export default function PaletteAnalyzerPage() {
       if (!bufferImage) throw new Error("There is no buffer image!");
       const bufferWithNewPalette = replacePNGPalette(bufferImage, newPalette);
       packAsPNG(bufferWithNewPalette);
-      setFeedback({ message: "Your BGR555-ready PNG has been downloaded.", isError: false });
+      setFeedback({ message: paletteAnalyzerMessages.downloadSuccess, isError: false });
     } catch {
       setFeedback({
-        message: "We couldn't create the quantized PNG. Please upload the image again and try once more.",
+        message: paletteAnalyzerMessages.downloadError,
         isError: true,
       });
     }
