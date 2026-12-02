@@ -8,6 +8,7 @@ import { MainButton } from "@/components/ui/main-button/MainButton";
 export default function PaletteAnalyzerPage() {
   const [fileName, setFileName] = useState("Not selected file");
   const [isDragging, setIsDragging] = useState(false);
+  const [feedback, setFeedback] = useState({ message: "", isError: false });
   const [bufferImage, setBufferImage] = useState<ArrayBuffer | null>(null);
   const [sourcePalette, setSourcePalette]= useState<number[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -19,29 +20,46 @@ export default function PaletteAnalyzerPage() {
 
   const analyzeFile = async (file: File) => {
     setFileName(file.name);
+    setFeedback({ message: "", isError: false });
     setPaletteAnalyzed([]);
     setBufferImage(null);
+    setSourcePalette(null);
+
+    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
+      setFeedback({
+        message: "This file is not a PNG image. Please choose a PNG file.",
+        isError: true,
+      });
+      return;
+    }
 
     try {
       const buffer = await file.arrayBuffer();
-      setBufferImage(buffer);
-
       const palette = extractPNGPalette(buffer);
 
-      if (!palette) throw new Error("Error extracting the palette.");
+      if (!palette) {
+        throw new Error("MISSING_PALETTE");
+      }
 
       setSourcePalette(palette);
-
-      console.log(palette);
-
-      // Analyzing the whole palette
+      setBufferImage(buffer);
       const paletteAnalyzed = palette.map(analyzeBGR555Precision);
       setPaletteAnalyzed(paletteAnalyzed);
-
     } catch (error) {
-      setBufferImage(null);
-      setSourcePalette(null);
-      console.error(error);
+      const message =
+        error instanceof Error && error.message === "PNG is not indexed."
+          ? "This PNG is not indexed. Please upload a PNG with an indexed color palette."
+          : error instanceof Error && error.message === "Invalid PNG palette."
+            ? "This PNG has an invalid color palette. Please choose a valid indexed PNG."
+            : error instanceof Error &&
+                (error.message === "Invalid PNG file." ||
+                  error.message === "Invalid PNG chunk.")
+              ? "This file is not a valid PNG or appears to be corrupted."
+              : error instanceof Error && error.message === "MISSING_PALETTE"
+                ? "No indexed color palette was found in this PNG."
+                : "We couldn't read this file. Please try another indexed PNG.";
+
+      setFeedback({ message, isError: true });
     }
   };
 
@@ -57,16 +75,12 @@ export default function PaletteAnalyzerPage() {
     const file = event.dataTransfer.files[0];
     if (!file) return;
 
-    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
-      console.error("Please select a PNG file.");
-      return;
-    }
-
     void analyzeFile(file);
   };
 
   const handleClearFile = () => {
     setFileName("Not selected file");
+    setFeedback({ message: "", isError: false });
     setBufferImage(null);
     setSourcePalette(null);
     setPaletteAnalyzed([]);
@@ -79,8 +93,12 @@ export default function PaletteAnalyzerPage() {
       if (!bufferImage) throw new Error("There is no buffer image!");
       const bufferWithNewPalette = replacePNGPalette(bufferImage, newPalette);
       packAsPNG(bufferWithNewPalette);
-    } catch (e) {
-      console.error(e);
+      setFeedback({ message: "Your BGR555-ready PNG has been downloaded.", isError: false });
+    } catch {
+      setFeedback({
+        message: "We couldn't create the quantized PNG. Please upload the image again and try once more.",
+        isError: true,
+      });
     }
   };
 
@@ -199,6 +217,16 @@ export default function PaletteAnalyzerPage() {
           className="hidden"
         />
       </div>
+      {feedback.message && (
+        <p
+          role={feedback.isError ? "alert" : "status"}
+          className={`mt-2 max-w-[300px] px-2 text-center text-sm ${
+            feedback.isError ? "text-red-400" : "text-emerald-300"
+          }`}
+        >
+          {feedback.message}
+        </p>
+      )}
       {!!paletteAnalyzed.length &&  (
         <>
           <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete!</h1>
