@@ -1,28 +1,26 @@
 'use client';
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {extractPNGPalette, packAsPNG, replacePNGPalette} from "@/lib/utils/misc";
 import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 import { MainButton } from "@/components/ui/main-button/MainButton";
 
 export default function PaletteAnalyzerPage() {
   const [fileName, setFileName] = useState("Not selected file");
+  const [isDragging, setIsDragging] = useState(false);
   const [bufferImage, setBufferImage] = useState<ArrayBuffer | null>(null);
   const [sourcePalette, setSourcePalette]= useState<number[] | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [paletteAnalyzed, setPaletteAnalyzed] = useState<{
     isExact: boolean;
     sourceRGB: number;
     quantizedRGB: number;
   }[]>([]);
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
+  const analyzeFile = async (file: File) => {
     setFileName(file.name);
+    setPaletteAnalyzed([]);
+    setBufferImage(null);
 
     try {
       const buffer = await file.arrayBuffer();
@@ -42,8 +40,37 @@ export default function PaletteAnalyzerPage() {
 
     } catch (error) {
       setBufferImage(null);
+      setSourcePalette(null);
       console.error(error);
     }
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) void analyzeFile(file);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+
+    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
+      console.error("Please select a PNG file.");
+      return;
+    }
+
+    void analyzeFile(file);
+  };
+
+  const handleClearFile = () => {
+    setFileName("Not selected file");
+    setBufferImage(null);
+    setSourcePalette(null);
+    setPaletteAnalyzed([]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleDownloadQuantized = () => {
@@ -59,9 +86,33 @@ export default function PaletteAnalyzerPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center flex-col">
-      <div className="flex h-[300px] w-[300px] flex-col items-center justify-between gap-[5px] rounded-[10px] bg-[rgba(240,255,255,0.7)] p-[10px] shadow-[4px_4px_30px_rgba(0,0,0,0.2)]">
+      <header className="mb-6 max-w-xl px-4 text-center">
+        <h1 className="text-3xl font-bold text-white">
+          Get your palette ready for BGR555
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-white/70 sm:text-base">
+          Upload an indexed PNG to check which colors are compatible and
+          quantize those that cannot be represented exactly in BGR555.
+        </p>
+      </header>
 
-        <div className="flex w-full flex-1 flex-col items-center justify-center rounded-[10px] border-2 border-dashed border-[royalblue]">
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+          setIsDragging(true);
+        }}
+        onDragLeave={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+            setIsDragging(false);
+          }
+        }}
+        onDrop={handleDrop}
+        className="flex h-[300px] w-[300px] flex-col items-center justify-between gap-[5px] rounded-[10px] bg-[rgba(240,255,255,0.7)] p-[10px] shadow-[4px_4px_30px_rgba(0,0,0,0.2)]"
+      >
+
+        <div className={`flex w-full flex-1 flex-col items-center justify-center rounded-[10px] border-2 border-dashed transition-colors ${isDragging ? "border-blue-600 bg-blue-100/50" : "border-[royalblue]"}`}>
 
           <svg
             viewBox="0 0 24 24"
@@ -79,58 +130,72 @@ export default function PaletteAnalyzerPage() {
           </svg>
 
           <p className="text-center text-black">
-            Browse File to upload!
+            {isDragging ? "Drop your PNG here!" : "Browse File to upload!"}
           </p>
         </div>
 
-        <label
-          htmlFor="palette-file"
-          className="flex h-[40px] w-full cursor-pointer items-center justify-end rounded-[10px] border-none bg-[rgba(0,50,255,0.08)] p-[8px] text-black"
-        >
-          <svg
-            fill="black"
-            viewBox="0 0 32 32"
-            className="h-[130%] rounded-full bg-[rgba(70,66,66,0.103)] p-[2px] shadow-[0_2px_30px_rgba(0,0,0,0.205)]"
-            xmlns="http://www.w3.org/2000/svg"
+        <div className="flex h-[40px] w-full items-center justify-end rounded-[10px] border-none bg-[rgba(0,50,255,0.08)] p-[8px] text-black">
+          <label
+            htmlFor="palette-file"
+            className="flex min-w-0 flex-1 cursor-pointer items-center"
           >
-            <path d="M15.331 6H8.5v20h15V14.154h-8.169z" />
-            <path d="M18.153 6h-.009v5.342H23.5v-.002z" />
-          </svg>
+            <svg
+              fill="black"
+              viewBox="0 0 32 32"
+              className="h-6 w-6 shrink-0 rounded-full bg-[rgba(70,66,66,0.103)] p-[2px] shadow-[0_2px_30px_rgba(0,0,0,0.205)]"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path d="M15.331 6H8.5v20h15V14.154h-8.169z" />
+              <path d="M18.153 6h-.009v5.342H23.5v-.002z" />
+            </svg>
 
-          <p className="flex-1 overflow-hidden text-center text-ellipsis whitespace-nowrap">
-            {fileName}
-          </p>
+            <p className="flex-1 overflow-hidden text-center text-ellipsis whitespace-nowrap">
+              {fileName}
+            </p>
+          </label>
 
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="h-[130%] rounded-full bg-[rgba(70,66,66,0.103)] p-[2px] shadow-[0_2px_30px_rgba(0,0,0,0.205)]"
-            xmlns="http://www.w3.org/2000/svg"
+          <button
+            type="button"
+            onClick={handleClearFile}
+            disabled={fileName === "Not selected file"}
+            aria-label="Remove selected file"
+            title="Remove selected file"
+            className="ml-1 flex h-full shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <path
-              d="M5.16565 10.1534C5.07629 8.99181 5.99473 8 7.15975 8H16.8402C18.0053 8 18.9237 8.9918 18.8344 10.1534L18.142 19.1534C18.0619 20.1954 17.193 21 16.1479 21H7.85206C6.80699 21 5.93811 20.1954 5.85795 19.1534L5.16565 10.1534Z"
-              stroke="black"
-              strokeWidth="2"
-            />
-            <path
-              d="M19.5 5H4.5"
-              stroke="black"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M10 3C10 2.44772 10.4477 2 11 2H13C13.5523 2 14 2.44772 14 3V5H10V3Z"
-              stroke="black"
-              strokeWidth="2"
-            />
-          </svg>
-        </label>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-6 w-6 rounded-full bg-[rgba(70,66,66,0.103)] p-[2px] shadow-[0_2px_30px_rgba(0,0,0,0.205)]"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M5.16565 10.1534C5.07629 8.99181 5.99473 8 7.15975 8H16.8402C18.0053 8 18.9237 8.9918 18.8344 10.1534L18.142 19.1534C18.0619 20.1954 17.193 21 16.1479 21H7.85206C6.80699 21 5.93811 20.1954 5.85795 19.1534L5.16565 10.1534Z"
+                stroke="black"
+                strokeWidth="2"
+              />
+              <path
+                d="M19.5 5H4.5"
+                stroke="black"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M10 3C10 2.44772 10.4477 2 11 2H13C13.5523 2 14 2.44772 14 3V5H10V3Z"
+                stroke="black"
+                strokeWidth="2"
+              />
+            </svg>
+          </button>
+        </div>
 
         <input
           id="palette-file"
           type="file"
           accept="image/png"
           onChange={handleFileChange}
+          ref={fileInputRef}
           className="hidden"
         />
       </div>
@@ -139,7 +204,13 @@ export default function PaletteAnalyzerPage() {
           <h1 className="text-2xl pt-2.5 text-white font-bold">Analysis complete!</h1>
           <h1 className="text-2xl pt-2.5 text-green-300 font-bold">Colors matched: {paletteAnalyzed.filter(obj => obj.isExact).length}</h1>
           <h1 className="text-2xl pt-2.5 text-red-300 font-bold">Colors unmatched: {paletteAnalyzed.filter(obj => !obj.isExact).length}</h1>
-          <MainButton onClick={handleDownloadQuantized}>Quantize</MainButton>
+          <p className="max-w-sm px-4 pt-3 text-center text-sm text-white/70">
+            Quantize incompatible colors and download a PNG with a palette
+            ready for conversion to BGR555.
+          </p>
+          <div className="py-4">
+            <MainButton onClick={handleDownloadQuantized}>Quantize</MainButton>
+          </div>
         </>
       )}
     </div>
