@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, DM_Sans } from "next/font/google";
+import PageSegmentedControl from "@/components/page-segmented-control/PageSegmentedControl";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${geistMono.variable} ${dmSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <PageSegmentedControl />
+        {children}
+      </body>
     </html>
   );
 }
