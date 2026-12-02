@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from "react";
-import {extractPNGPalette, packAsPNG, replacePNGPalette} from "@/lib/utils/misc";
+import { extractPNGPalette, packAsPNG, replacePNGPalette } from "@/lib/utils/misc";
 import { analyzeBGR555Precision } from "@/lib/utils/colorBits";
 import { MainButton } from "@/components/ui/main-button/MainButton";
 
@@ -130,7 +130,11 @@ export default function PaletteAnalyzerPage() {
         className="flex h-[300px] w-[300px] flex-col items-center justify-between gap-[5px] rounded-[10px] bg-[rgba(240,255,255,0.7)] p-[10px] shadow-[4px_4px_30px_rgba(0,0,0,0.2)]"
       >
 
-        <div className={`flex w-full flex-1 flex-col items-center justify-center rounded-[10px] border-2 border-dashed transition-colors ${isDragging ? "border-blue-600 bg-blue-100/50" : "border-[royalblue]"}`}>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className={`flex w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-[10px] border-2 border-dashed p-0 text-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 hover:contrast-200 hover:bg-white/50 ${isDragging ? "border-blue-600 bg-blue-100/50" : "border-[royalblue]"}`}
+        >
 
           <svg
             viewBox="0 0 24 24"
@@ -150,9 +154,9 @@ export default function PaletteAnalyzerPage() {
           <p className="text-center text-black">
             {isDragging ? "Drop your PNG here!" : "Browse File to upload!"}
           </p>
-        </div>
+        </button>
 
-        <div className="flex h-[40px] w-full items-center justify-end rounded-[10px] border-none bg-[rgba(0,50,255,0.08)] p-[8px] text-black">
+        <div className="flex h-[40px] w-full items-center justify-end rounded-[10px] border-none bg-[rgba(0,50,255,0.08)] p-[8px] text-black hover:bg-white/50 transition-colors">
           <label
             htmlFor="palette-file"
             className="flex min-w-0 flex-1 cursor-pointer items-center"
