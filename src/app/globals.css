@@ -30,7 +30,7 @@ body {
 
 .app-shell {
   display: grid;
-  min-height: 100svh;
+  /*min-height: 100svh;*/
   place-items: center;
   overflow: hidden;
   padding: 48px 24px;
@@ -38,6 +38,7 @@ body {
     radial-gradient(ellipse at 50% 34%, rgba(76, 80, 105, 0.18), transparent 42%),
     radial-gradient(ellipse at 50% 100%, rgba(26, 31, 43, 0.3), transparent 55%),
     #090a0d;
+  min-height: calc(100svh - 72px);
 }
 
 .visualizer-layout {
@@ -147,11 +148,17 @@ body {
 }
 
 .sample-data {
+  min-width: 205px;
   padding: 10px 15px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 9px;
   text-align: center;
   backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100px;
 }
 
 .sample-data--light {

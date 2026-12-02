@@ -91,7 +91,7 @@ export default function PaletteAnalyzerPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center flex-col">
+    <div className="flex min-h-[calc(100svh-72px)] flex-col items-center justify-center">
       <header className="mb-6 max-w-xl px-4 text-center">
         <h1 className="text-3xl font-bold text-white">
           Get your palette ready for BGR555
